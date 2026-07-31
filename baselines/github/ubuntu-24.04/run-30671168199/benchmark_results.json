@@ -1,0 +1,95 @@
+{
+  "all_roundtrips_exact": true,
+  "analysis": {
+    "accepted_trace_count": 10000,
+    "adjacent_swap_count": 15000,
+    "canonical_class_count": 1,
+    "comparable_pair_count": 120000,
+    "independence": "temporal",
+    "independent_pair_count": 30000,
+    "nonidentity_trace_count": 8333,
+    "parent_edge_count": 50000,
+    "rejected_trace_count": 0,
+    "resource_columns": [],
+    "resource_edge_count": 0,
+    "schema": "V07_TRACE_ANALYSIS_V1",
+    "singleton_trace_count": 0,
+    "span_count": 60000,
+    "structural_columns": [
+      "name",
+      "status"
+    ],
+    "time_edge_count": 70000,
+    "trace_blocks_contiguous": true,
+    "trace_count": 10000
+  },
+  "analysis_seconds": {
+    "max": 3.881802796999999,
+    "mean": 3.8529861974,
+    "median": 3.868209993999997,
+    "min": 3.8197188299999993,
+    "stdev": 0.030687082480195846
+  },
+  "benchmark_scope": "in-memory analysis and exact pack/unpack; corpus generation and disk I/O excluded",
+  "input_bytes": 3920093,
+  "input_sha256": "ffa30b77facb7575a1244e80d0d59c5f9520b08fa57dede6c5f52e138ab986bc",
+  "packs": [
+    {
+      "archive_bytes": 117514,
+      "byte_exact_roundtrip": true,
+      "codec": "lzma",
+      "pack_seconds": {
+        "max": 5.4836962249999885,
+        "mean": 5.398339342199998,
+        "median": 5.407860478999993,
+        "min": 5.32563672500001,
+        "stdev": 0.06138525378918327
+      },
+      "raw_codec_bytes": 137436,
+      "unpack_seconds": {
+        "max": 0.15901954400000307,
+        "mean": 0.15803774759999953,
+        "median": 0.15793207800000175,
+        "min": 0.15725105799999994,
+        "stdev": 0.000638841904062645
+      },
+      "v07_sidecar_bytes_before_backend": 51665,
+      "v07_vs_raw_codec_percent": 14.495474257108762
+    },
+    {
+      "archive_bytes": 170517,
+      "byte_exact_roundtrip": true,
+      "codec": "zstd",
+      "pack_seconds": {
+        "max": 6.0996746659999985,
+        "mean": 6.057492280399998,
+        "median": 6.092073811000006,
+        "min": 5.974402569999995,
+        "stdev": 0.05503482792869184
+      },
+      "raw_codec_bytes": 228628,
+      "unpack_seconds": {
+        "max": 0.15305207200000837,
+        "mean": 0.15162574719999783,
+        "median": 0.15123715100000368,
+        "min": 0.1505635589999912,
+        "stdev": 0.0010461115156277844
+      },
+      "v07_sidecar_bytes_before_backend": 51665,
+      "v07_vs_raw_codec_percent": 25.417271725248
+    }
+  ],
+  "platform": {
+    "cpu_count": 2,
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "python": "3.12.13 (main, Jun 16 2026, 22:05:08) [GCC 13.3.0]",
+    "release": "6.17.0-1020-azure",
+    "system": "Linux"
+  },
+  "repetitions": 5,
+  "schema": "V07_REFERENCE_BENCHMARK_V1",
+  "span_count": 60000,
+  "trace_count": 10000,
+  "warmup_runs": 1
+}

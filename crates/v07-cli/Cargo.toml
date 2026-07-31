@@ -1,0 +1,13 @@
+[package]
+name = "v07-cli"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "v07trace"
+path = "src/main.rs"
+
+[dependencies]
+v07-core = { path = "../v07-core" }

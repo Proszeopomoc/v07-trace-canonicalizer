@@ -1,0 +1,127 @@
+﻿{
+    "schema":  "G123_V07_GITHUB_PHASE1_BASELINE_RECEIPT_V1",
+    "status":  "PASS",
+    "started_at_utc":  "2026-07-31T22:46:13.4922969Z",
+    "completed_at_utc":  "2026-07-31T22:52:28.6156341Z",
+    "github_account":  "Proszeopomoc",
+    "results_root":  "D:\\kompresja\\results\\github_phase1_reference_baseline_v01",
+    "merges":  [
+                   {
+                       "Repository":  "Proszeopomoc/g123-structured-packer",
+                       "PullRequest":  1,
+                       "PullRequestUrl":  "https://github.com/Proszeopomoc/g123-structured-packer/pull/1",
+                       "HeadSha":  "f5c80368105be40c506a54611345180beb214c69",
+                       "MergeSha":  "4fa4e8a5ab1f0c9031c90b90bee8b1708fafce06",
+                       "MergedAt":  "2026-07-31T22:46:17Z"
+                   },
+                   {
+                       "Repository":  "Proszeopomoc/v07-trace-canonicalizer",
+                       "PullRequest":  1,
+                       "PullRequestUrl":  "https://github.com/Proszeopomoc/v07-trace-canonicalizer/pull/1",
+                       "HeadSha":  "f612fc6a76a9e83463ef309195a86286d1589d81",
+                       "MergeSha":  "79562e4c340cee181a28b2970f22e9dde93a716f",
+                       "MergedAt":  "2026-07-31T22:46:22Z"
+                   }
+               ],
+    "main_ci":  [
+                    {
+                        "conclusion":  "success",
+                        "createdAt":  "2026-07-31T22:46:19Z",
+                        "databaseId":  30670971186,
+                        "headSha":  "4fa4e8a5ab1f0c9031c90b90bee8b1708fafce06",
+                        "startedAt":  "2026-07-31T22:46:19Z",
+                        "status":  "completed",
+                        "updatedAt":  "2026-07-31T22:46:57Z",
+                        "url":  "https://github.com/Proszeopomoc/g123-structured-packer/actions/runs/30670971186",
+                        "workflowName":  "reference-ci"
+                    },
+                    {
+                        "conclusion":  "success",
+                        "createdAt":  "2026-07-31T22:46:24Z",
+                        "databaseId":  30670974938,
+                        "headSha":  "79562e4c340cee181a28b2970f22e9dde93a716f",
+                        "startedAt":  "2026-07-31T22:46:24Z",
+                        "status":  "completed",
+                        "updatedAt":  "2026-07-31T22:46:53Z",
+                        "url":  "https://github.com/Proszeopomoc/v07-trace-canonicalizer/actions/runs/30670974938",
+                        "workflowName":  "reference-ci"
+                    }
+                ],
+    "benchmarks":  [
+                       {
+                           "Repository":  "Proszeopomoc/g123-structured-packer",
+                           "MainSha":  "4fa4e8a5ab1f0c9031c90b90bee8b1708fafce06",
+                           "Scale":  100000,
+                           "Repetitions":  5,
+                           "Platform":  "ubuntu-24.04",
+                           "RunId":  30671008863,
+                           "RunUrl":  "https://github.com/Proszeopomoc/g123-structured-packer/actions/runs/30671008863",
+                           "Conclusion":  "success",
+                           "ArtifactDirectory":  "D:\\kompresja\\results\\github_phase1_reference_baseline_v01\\Proszeopomoc__g123-structured-packer\\30671008863"
+                       },
+                       {
+                           "Repository":  "Proszeopomoc/v07-trace-canonicalizer",
+                           "MainSha":  "79562e4c340cee181a28b2970f22e9dde93a716f",
+                           "Scale":  10000,
+                           "Repetitions":  5,
+                           "Platform":  "ubuntu-24.04",
+                           "RunId":  30671168199,
+                           "RunUrl":  "https://github.com/Proszeopomoc/v07-trace-canonicalizer/actions/runs/30671168199",
+                           "Conclusion":  "success",
+                           "ArtifactDirectory":  "D:\\kompresja\\results\\github_phase1_reference_baseline_v01\\Proszeopomoc__v07-trace-canonicalizer\\30671168199"
+                       }
+                   ],
+    "files":  [
+                  {
+                      "relative_path":  "Proszeopomoc__g123-structured-packer\\30671008863\\github_run.log",
+                      "bytes":  56876,
+                      "sha256":  "8A8CE4C2F60DD5655C11F0B3279423DCBF5CADA185143E8B2185E2FD98DEC0DE"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__g123-structured-packer\\30671008863\\github_run_metadata.json",
+                      "bytes":  468,
+                      "sha256":  "32DD84C9C1578AFD70FAAA3A0A3C0ABFE911E476209F60C742B6310EBE6E2EA4"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__g123-structured-packer\\30671008863\\g123-reference-benchmark-ubuntu-x64-4fa4e8a5ab1f0c9031c90b90bee8b1708fafce06\\benchmark_results.csv",
+                      "bytes":  566,
+                      "sha256":  "F45FB86BD44CEC5EB5348B700E9191E66EF32D3B4DF01AB9B16FB3C98D5DF9A0"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__g123-structured-packer\\30671008863\\g123-reference-benchmark-ubuntu-x64-4fa4e8a5ab1f0c9031c90b90bee8b1708fafce06\\benchmark_results.json",
+                      "bytes":  4032,
+                      "sha256":  "4A637910B08EE446C558A57E0D249E95B21C7441AA343502BCEC406B639182EA"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__g123-structured-packer\\30671008863\\g123-reference-benchmark-ubuntu-x64-4fa4e8a5ab1f0c9031c90b90bee8b1708fafce06\\system_info.txt",
+                      "bytes":  189,
+                      "sha256":  "5BAECDCD1807FC51E782A39981B5DAE185DDB8E77E329A94B5654AC018323569"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__v07-trace-canonicalizer\\30671168199\\github_run.log",
+                      "bytes":  52592,
+                      "sha256":  "3F753ED18BF701DE8E497C10EBE204012FC2150A71ABFAD5EC3D435A4E012220"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__v07-trace-canonicalizer\\30671168199\\github_run_metadata.json",
+                      "bytes":  469,
+                      "sha256":  "156EE64E37F497BF082FFDAB988E2ED541AF4216AAA77043E299E2A4209BC09F"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__v07-trace-canonicalizer\\30671168199\\v07-reference-benchmark-ubuntu-x64-79562e4c340cee181a28b2970f22e9dde93a716f\\benchmark_results.csv",
+                      "bytes":  291,
+                      "sha256":  "D62C1D7E7712A6D5B9907E78F6653D8AA927845E19DCE92E2F25A381A02BFBA2"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__v07-trace-canonicalizer\\30671168199\\v07-reference-benchmark-ubuntu-x64-79562e4c340cee181a28b2970f22e9dde93a716f\\benchmark_results.json",
+                      "bytes":  2774,
+                      "sha256":  "E4798DDE7F8FF77E23AB07DC52C4FCA601435187F3F20274F20C80C350645720"
+                  },
+                  {
+                      "relative_path":  "Proszeopomoc__v07-trace-canonicalizer\\30671168199\\v07-reference-benchmark-ubuntu-x64-79562e4c340cee181a28b2970f22e9dde93a716f\\system_info.txt",
+                      "bytes":  189,
+                      "sha256":  "5BAECDCD1807FC51E782A39981B5DAE185DDB8E77E329A94B5654AC018323569"
+                  }
+              ],
+    "next_action":  "Analyze downloaded Ubuntu baseline artifacts before creating the rust-port branches."
+}
