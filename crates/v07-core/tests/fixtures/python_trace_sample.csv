@@ -1,0 +1,7 @@
+trace_id,span_id,parent_span_id,name,start_time_unix_nano,end_time_unix_nano
+T1,A,,root,0,10
+T1,B,A,"search,
+remote",10,20
+T1,C,A,read,10,20
+T2,A2,,root,0,10
+T2,B2,A2,search,10,20
