@@ -1,32 +1,55 @@
-name: tests
+name: reference-ci
 
 on:
   push:
+    branches: [main, rust-port]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: v07-reference-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   python-reference:
-    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    name: reference-${{ matrix.id }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.11", "3.12", "3.13"]
+        include:
+          - id: ubuntu-py311
+            os: ubuntu-24.04
+            python: "3.11"
+          - id: ubuntu-py312
+            os: ubuntu-24.04
+            python: "3.12"
+          - id: ubuntu-py313
+            os: ubuntu-24.04
+            python: "3.13"
+          - id: windows-py312
+            os: windows-2022
+            python: "3.12"
+          - id: macos-py312
+            os: macos-15
+            python: "3.12"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: ${{ matrix.python }}
           cache: pip
-      - name: Install
-        run: python -m pip install -e . -r requirements-dev.txt
-      - name: Compile
-        run: python -m compileall -q src
+      - name: Install reference implementation
+        run: python -m pip install -e ".[zstd]" -r requirements-dev.txt
+      - name: Compile Python sources
+        run: python -m compileall -q src benchmarks
       - name: Unit tests
         run: python -m pytest
-      - name: Reference selftest
+      - name: Reference self-test
         run: python -m v07trace.cli selftest
+      - name: Small deterministic benchmark smoke test
+        run: python benchmarks/run_reference_benchmark.py --traces 100 --repetitions 3 --output benchmark-smoke
