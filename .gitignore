@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+dist/
+build/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local generated data and archives
+*.g123
+*.v07t
+*.restored.csv
+*.restored.json
+*.restored.jsonl
+results/
+benchmarks/output/

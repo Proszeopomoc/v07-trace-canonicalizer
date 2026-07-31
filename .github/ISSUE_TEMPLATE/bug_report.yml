@@ -1,0 +1,50 @@
+name: Bug report
+description: Report reproducible incorrect behavior or a compatibility failure.
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened and what should have happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Include exact commands and the smallest safe input or generator.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output
+      description: Include exit code, final marker, hashes, and error text. Remove secrets.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and runtime
+      placeholder: Windows 11, Python 3.12.10
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety checks
+      options:
+        - label: I removed private data, API keys, tokens, and credentials.
+          required: true
+        - label: I did not treat a manually printed PASS marker as test evidence.
+          required: true

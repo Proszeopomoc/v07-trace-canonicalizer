@@ -1,0 +1,37 @@
+name: Rust port task
+description: Implement one compatibility-scoped part of the Rust migration.
+title: "[RUST] "
+labels: ["rust-port"]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Exact scope
+      description: Name the module, format rule, or invariant implemented by this issue.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Python reference behavior
+      description: Point to source, specification, and test vectors that define expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance tests
+      description: List objective Python↔Rust compatibility checks.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: This issue does not redesign the algorithm.
+          required: true
+        - label: Format or fingerprint changes are explicitly versioned.
+          required: true
+        - label: Byte-exact or semantic parity is checked by automated tests.
+          required: true

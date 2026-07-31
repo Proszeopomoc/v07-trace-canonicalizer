@@ -1,0 +1,11 @@
+trace_id,span_id,parent_span_id,name,start_time_unix_nano,end_time_unix_nano,status
+T1,A,,root,0,10,ok
+T1,B,A,search,10,20,ok
+T1,C,A,read,10,20,ok
+T1,D,B,join,20,30,ok
+T2,A2,,root,0,10,ok
+T2,C2,A2,read,10,20,ok
+T2,B2,A2,search,10,20,ok
+T2,D2,B2,join,20,30,ok
+T3,A3,,root,0,10,ok
+T3,E3,A3,write,10,20,error
