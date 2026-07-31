@@ -1,0 +1,60 @@
+name: reference-benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Runner platform
+        required: true
+        default: ubuntu
+        type: choice
+        options:
+          - ubuntu
+          - windows
+          - macos
+          - all
+      scale:
+        description: Corpus scale (rows for G123, traces for V07)
+        required: true
+        default: "100000"
+        type: string
+      repetitions:
+        description: Measured repetitions; one extra warm-up is automatic
+        required: true
+        default: "5"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reference-benchmark-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  benchmark-ubuntu:
+    if: ${{ inputs.platform == 'ubuntu' || inputs.platform == 'all' }}
+    uses: ./.github/workflows/benchmark-reusable.yml
+    with:
+      runner: ubuntu-24.04
+      platform_id: ubuntu-x64
+      scale: ${{ inputs.scale }}
+      repetitions: ${{ inputs.repetitions }}
+
+  benchmark-windows:
+    if: ${{ inputs.platform == 'windows' || inputs.platform == 'all' }}
+    uses: ./.github/workflows/benchmark-reusable.yml
+    with:
+      runner: windows-2022
+      platform_id: windows-x64
+      scale: ${{ inputs.scale }}
+      repetitions: ${{ inputs.repetitions }}
+
+  benchmark-macos:
+    if: ${{ inputs.platform == 'macos' || inputs.platform == 'all' }}
+    uses: ./.github/workflows/benchmark-reusable.yml
+    with:
+      runner: macos-15
+      platform_id: macos-arm64
+      scale: ${{ inputs.scale }}
+      repetitions: ${{ inputs.repetitions }}
