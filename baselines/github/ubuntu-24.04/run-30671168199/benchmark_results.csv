@@ -1,0 +1,3 @@
+codec,archive_bytes,raw_codec_bytes,v07_vs_raw_codec_percent,pack_seconds_median,unpack_seconds_median,v07_sidecar_bytes_before_backend,byte_exact_roundtrip
+lzma,117514,137436,14.495474257,5.407860479,0.157932078,51665,True
+zstd,170517,228628,25.417271725,6.092073811,0.151237151,51665,True
