@@ -3,3 +3,4 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 crates/v07-core/tests/fixtures/*.csv -text
+crates/v07-core/tests/fixtures/python_v07_expected.csv.bin -text -diff
