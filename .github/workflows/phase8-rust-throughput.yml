@@ -1,0 +1,232 @@
+name: phase8-rust-throughput
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Measurement profile
+        required: true
+        default: github-hosted-regression
+        type: choice
+        options:
+          - github-hosted-regression
+          - self-hosted-100mib
+          - self-hosted-1gib
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "tools/phase8_validate_throughput.py"
+      - "docs/roadmaps/phase8-throughput-harness-v01.json"
+      - ".github/workflows/phase8-rust-throughput.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "tools/phase8_validate_throughput.py"
+      - "docs/roadmaps/phase8-throughput-harness-v01.json"
+      - ".github/workflows/phase8-rust-throughput.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase8-rust-throughput-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  github-hosted-regression:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.profile == 'github-hosted-regression' }}
+    name: phase8-throughput-${{ matrix.label }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            label: ubuntu-hosted
+          - os: windows-2022
+            label: windows-hosted
+          - os: macos-15
+            label: macos-hosted
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout exact workflow SHA
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          rustup default 1.85.0
+          rustc -Vv
+          cargo --version
+
+      - name: Run Rust fixture-replay baseline
+        shell: bash
+        run: |
+          mkdir -p "phase8-throughput/${{ matrix.label }}"
+          cargo run \
+            --release \
+            --locked \
+            -p "v07-core" \
+            --example phase8_throughput \
+            -- \
+            --profile github-hosted-regression \
+            --target-mib 4 \
+            --samples 5 \
+            --git-sha "${{ github.sha }}" \
+            --output "phase8-throughput/${{ matrix.label }}/phase8_throughput_result.json"
+
+      - name: Validate result receipt
+        shell: bash
+        run: |
+          python tools/phase8_validate_throughput.py \
+            --result "phase8-throughput/${{ matrix.label }}/phase8_throughput_result.json" \
+            --receipt "phase8-throughput/${{ matrix.label }}/phase8_throughput_validation_receipt.json" \
+            --engine "v07" \
+            --expected-sha "${{ github.sha }}" \
+            --expected-class GITHUB_HOSTED_REGRESSION_ONLY
+
+      - name: Capture toolchain
+        shell: bash
+        run: |
+          {
+            echo "git_sha=${{ github.sha }}"
+            echo "runner_label=${{ matrix.label }}"
+            rustc -Vv
+            cargo --version
+            python --version
+          } > "phase8-throughput/${{ matrix.label }}/toolchain.txt"
+
+      - name: Upload hosted regression evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase8-throughput-${{ matrix.label }}
+          path: phase8-throughput/${{ matrix.label }}
+          if-no-files-found: error
+          retention-days: 30
+
+  self-hosted-reference:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.profile != 'github-hosted-regression' }}
+    name: phase8-throughput-self-hosted-reference
+    timeout-minutes: 240
+    runs-on:
+      - self-hosted
+      - Windows
+      - X64
+      - phase8-benchmark
+
+    steps:
+      - name: Checkout exact workflow SHA
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Rust toolchain
+        shell: powershell
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          rustup default 1.85.0
+          rustc -Vv
+          cargo --version
+
+      - name: Run self-hosted reference candidate
+        shell: powershell
+        run: |
+          $TargetMib = if ("${{ inputs.profile }}" -eq "self-hosted-1gib") {
+              1024
+          }
+          else {
+              100
+          }
+
+          $OutputDirectory = "phase8-throughput/self-hosted-reference"
+          New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+
+          cargo run `
+              --release `
+              --locked `
+              -p "v07-core" `
+              --example phase8_throughput `
+              -- `
+              --profile "${{ inputs.profile }}" `
+              --target-mib $TargetMib `
+              --samples 7 `
+              --git-sha "${{ github.sha }}" `
+              --output "$OutputDirectory/phase8_throughput_result.json"
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "Rust throughput harness failed."
+          }
+
+      - name: Validate self-hosted result
+        shell: powershell
+        run: |
+          python tools/phase8_validate_throughput.py `
+              --result "phase8-throughput/self-hosted-reference/phase8_throughput_result.json" `
+              --receipt "phase8-throughput/self-hosted-reference/phase8_throughput_validation_receipt.json" `
+              --engine "v07" `
+              --expected-sha "${{ github.sha }}" `
+              --expected-class SELF_HOSTED_REFERENCE_CANDIDATE
+
+      - name: Capture self-hosted machine manifest
+        shell: powershell
+        run: |
+          $Output = "phase8-throughput/self-hosted-reference/machine_manifest.json"
+          $Cpu = Get-CimInstance Win32_Processor |
+              Select-Object Name,Manufacturer,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed
+          $Os = Get-CimInstance Win32_OperatingSystem |
+              Select-Object Caption,Version,BuildNumber,OSArchitecture,TotalVisibleMemorySize,FreePhysicalMemory
+          $Computer = Get-CimInstance Win32_ComputerSystem |
+              Select-Object Manufacturer,Model,TotalPhysicalMemory
+          $Disks = Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" |
+              Select-Object DeviceID,VolumeName,FileSystem,Size,FreeSpace
+
+          [ordered]@{
+              schema = "PHASE8_SELF_HOSTED_MACHINE_MANIFEST_V1"
+              captured_at_utc = (Get-Date).ToUniversalTime().ToString("o")
+              github_sha = "${{ github.sha }}"
+              profile = "${{ inputs.profile }}"
+              cpu = $Cpu
+              operating_system = $Os
+              computer = $Computer
+              disks = $Disks
+              rustc = (& rustc -Vv) -join "`n"
+              cargo = (& cargo --version) -join "`n"
+              python = (& python --version) -join "`n"
+          } |
+          ConvertTo-Json -Depth 10 |
+          Set-Content -LiteralPath $Output -Encoding UTF8
+
+      - name: Upload self-hosted reference candidate
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase8-throughput-self-hosted-${{ inputs.profile }}
+          path: phase8-throughput/self-hosted-reference
+          if-no-files-found: error
+          retention-days: 90
