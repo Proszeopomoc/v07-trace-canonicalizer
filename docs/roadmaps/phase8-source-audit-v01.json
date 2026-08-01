@@ -1,0 +1,46 @@
+{
+  "schema": "PHASE8_GITHUB_SOURCE_AUDIT_CONTRACT_V1",
+  "status": "ACTIVE",
+  "engine": "v07",
+  "repository": "Proszeopomoc/v07-trace-canonicalizer",
+  "installation_base_main_sha": "908c84e1d43e0b7ced122efeb3c84ebc346c36e9",
+  "phase7_merge_sha": "8c7d78ef65f9e140132db1f530da6403ab81edea",
+  "execution": {
+    "environment": "github_hosted",
+    "runners": [
+      "ubuntu-latest",
+      "windows-latest",
+      "macos-latest"
+    ],
+    "rust_toolchain": "1.96.0",
+    "python": "3.12",
+    "workflow": ".github/workflows/phase8-source-audit.yml",
+    "artifact_retention_days": 30
+  },
+  "audited_commands": [
+    "cargo metadata --format-version 1 --no-deps --locked",
+    "cargo tree --workspace --locked --edges normal,build,dev",
+    "cargo fmt --all -- --check",
+    "cargo check --workspace --all-targets --locked",
+    "cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "cargo test --workspace --all-targets --release --locked -- --nocapture",
+    "cargo build --workspace --release --locked"
+  ],
+  "planned_throughput_paths": [
+    "archive_parse",
+    "identity_sidecar_decode",
+    "normal_sidecar_decode",
+    "permutation_unranking",
+    "csv_reconstruction",
+    "canonicalization",
+    "fingerprint",
+    "graph_operations"
+  ],
+  "claims_policy": {
+    "throughput_claim_allowed": false,
+    "build_command_wall_times_are_throughput": false,
+    "github_hosted_future_benchmark_class": "regression_only",
+    "self_hosted_future_benchmark_class": "official_reference"
+  },
+  "next_action_after_pass": "Build PHASE8_RUST_NATIVE_THROUGHPUT_HARNESS_V01 from the three GitHub artifact receipts."
+}
