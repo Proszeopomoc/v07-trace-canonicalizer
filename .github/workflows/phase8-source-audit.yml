@@ -1,0 +1,97 @@
+name: phase8-source-audit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "rust-toolchain"
+      - "rust-toolchain.toml"
+      - "tools/phase8_source_audit.py"
+      - "docs/roadmaps/phase8-source-audit-v01.json"
+      - ".github/workflows/phase8-source-audit.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "rust-toolchain"
+      - "rust-toolchain.toml"
+      - "tools/phase8_source_audit.py"
+      - "docs/roadmaps/phase8-source-audit-v01.json"
+      - ".github/workflows/phase8-source-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase8-source-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source-audit:
+    name: phase8-source-audit-${{ matrix.label }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: ubuntu-hosted
+          - os: windows-latest
+            label: windows-hosted
+          - os: macos-latest
+            label: macos-hosted
+
+    runs-on: ${{ matrix.os }}
+
+    env:
+      CARGO_TERM_COLOR: never
+      RUST_BACKTRACE: "1"
+
+    steps:
+      - name: Checkout exact workflow SHA
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal
+          rustup component add rustfmt clippy --toolchain 1.96.0
+          rustup default 1.96.0
+          rustc -Vv
+          cargo --version
+
+      - name: Run Phase 8 source audit
+        shell: bash
+        run: |
+          python tools/phase8_source_audit.py \
+            --output "phase8-source-audit/${{ matrix.label }}" \
+            --repository-root "." \
+            --expected-repository "${{ github.repository }}" \
+            --expected-sha "${{ github.sha }}" \
+            --runner-label "${{ matrix.label }}" \
+            --engine "v07"
+
+      - name: Upload Phase 8 source audit evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase8-source-audit-${{ matrix.label }}
+          path: phase8-source-audit/${{ matrix.label }}
+          if-no-files-found: error
+          retention-days: 30
