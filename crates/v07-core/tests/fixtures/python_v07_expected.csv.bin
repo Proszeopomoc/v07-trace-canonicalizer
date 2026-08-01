@@ -1,0 +1,13 @@
+trace_id,span_id,parent_span_id,name,start_time_unix_nano,end_time_unix_nano,resource
+T1,R,,root,0,10,svc0
+T1,A,R,fetch,10,20,db
+T1,B,R,parse,10,20,api
+T1,C,A,emit,20,30,out
+T2,R2,,root,0,10,svc0
+T2,B2,R2,parse,10,20,api
+T2,A2,R2,fetch,10,20,db
+T2,C2,A2,emit,20,30,out
+T3,R3,,root,0,10,svc0
+T3,A3,R3,fetch,10,20,db
+T3,B3,R3,validate,10,20,api
+T3,C3,A3,emit,20,30,out
