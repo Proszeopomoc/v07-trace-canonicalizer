@@ -1,0 +1,60 @@
+{
+  "schema": "PHASE8_RUST_NATIVE_THROUGHPUT_HARNESS_CONTRACT_V1",
+  "status": "ACTIVE",
+  "engine": "v07",
+  "repository": "Proszeopomoc/v07-trace-canonicalizer",
+  "installation_base_main_sha": "eb8bb8838920929213191ae0f1dc5b651da64582",
+  "evidence_package": {
+    "name": "PHASE8A_EVIDENCE_FOR_HARNESS_V01.zip",
+    "sha256": "09D1133DEAC14CC089D7E259A0A1852E5BD905A70E48273725CFE7AB4CD2A612",
+    "artifact_receipt_count": 6
+  },
+  "method": "REPEATED_COMPATIBILITY_FIXTURE_REPLAY",
+  "result_schema": "PHASE8_RUST_NATIVE_THROUGHPUT_RESULT_V1",
+  "github_hosted": {
+    "classification": "GITHUB_HOSTED_REGRESSION_ONLY",
+    "runners": [
+      "ubuntu-24.04",
+      "windows-2022",
+      "macos-15"
+    ],
+    "target_mib_per_case": 4,
+    "samples": 5,
+    "artifact_retention_days": 30
+  },
+  "self_hosted": {
+    "classification": "SELF_HOSTED_REFERENCE_CANDIDATE",
+    "runner_labels": [
+      "self-hosted",
+      "Windows",
+      "X64",
+      "phase8-benchmark"
+    ],
+    "profiles": {
+      "self-hosted-100mib": {
+        "target_mib_per_case": 100,
+        "samples": 7
+      },
+      "self-hosted-1gib": {
+        "target_mib_per_case": 1024,
+        "samples": 7
+      }
+    },
+    "artifact_retention_days": 90,
+    "official_status_requires_later_machine_lock": true
+  },
+  "expected_cases": [
+    "csv_record_split",
+    "csv_load",
+    "archive_restore",
+    "restored_csv_sha256"
+  ],
+  "claims_policy": {
+    "official_production_throughput": false,
+    "large_single_archive_scaling": false,
+    "hosted_results_are_regression_only": true,
+    "fixture_replay_must_not_be_described_as_one_large_archive": true
+  },
+  "coverage_note": "V01 measures only entry points proven by Phase 8A evidence. Component adapters not safely derivable from public signatures remain deferred.",
+  "next_action_after_pass": "Review hosted regression baselines, then register the labelled self-hosted benchmark runner and execute the 100 MiB profile."
+}
