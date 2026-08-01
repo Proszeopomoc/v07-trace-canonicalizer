@@ -1,0 +1,34 @@
+{
+  "schema": "V07_PHASE4_PYTHON_DEPENDENCY_ORACLE_V1",
+  "python_reference_tag": "v0.1.0-python-reference",
+  "fixture_sha256": "97c55bb3808df3fa8d9a6ce60578c35f7795d4ffb67ee0f834d89a7249c937d6",
+  "cases": [
+    {
+      "trace_id": "T1",
+      "mode": "parent",
+      "parent_edge_count": 1,
+      "time_edge_count": 0,
+      "source_order_topological": true,
+      "accepted": true,
+      "rejection_reason": null
+    },
+    {
+      "trace_id": "T1",
+      "mode": "temporal",
+      "parent_edge_count": 1,
+      "time_edge_count": 2,
+      "source_order_topological": true,
+      "accepted": true,
+      "rejection_reason": null
+    },
+    {
+      "trace_id": "T2",
+      "mode": "parent",
+      "parent_edge_count": 1,
+      "time_edge_count": 0,
+      "source_order_topological": false,
+      "accepted": false,
+      "rejection_reason": "source order violates inferred dependencies"
+    }
+  ]
+}

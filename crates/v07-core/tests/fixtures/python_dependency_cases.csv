@@ -1,0 +1,6 @@
+trace_id,span_id,parent_span_id,name,start_time_unix_nano,end_time_unix_nano
+T1,A,,root,0,10
+T1,C,,middle,10,20
+T1,B,A,child,20,30
+T2,B,A,child,20,30
+T2,A,,root,0,10
