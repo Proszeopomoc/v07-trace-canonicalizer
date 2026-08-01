@@ -8,12 +8,14 @@ use std::collections::{BTreeSet, BinaryHeap, HashMap};
 pub enum IndependenceMode {
     Parent,
     Temporal,
+    Strict,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EdgeKind {
     Parent,
     Time,
+    Resource,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,6 +23,12 @@ pub struct DependencyEdge {
     pub source: usize,
     pub target: usize,
     pub kind: EdgeKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PairCounts {
+    pub independent: usize,
+    pub comparable: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,6 +39,7 @@ pub struct DependencyGraph {
     indegree: Vec<usize>,
     parent_edge_count: usize,
     time_edge_count: usize,
+    resource_edge_count: usize,
 }
 
 impl DependencyGraph {
@@ -42,6 +51,7 @@ impl DependencyGraph {
             indegree: vec![0; node_count],
             parent_edge_count: 0,
             time_edge_count: 0,
+            resource_edge_count: 0,
         }
     }
 
@@ -60,6 +70,7 @@ impl DependencyGraph {
         match kind {
             EdgeKind::Parent => self.parent_edge_count += 1,
             EdgeKind::Time => self.time_edge_count += 1,
+            EdgeKind::Resource => self.resource_edge_count += 1,
         }
     }
 
@@ -81,6 +92,11 @@ impl DependencyGraph {
     #[must_use]
     pub const fn time_edge_count(&self) -> usize {
         self.time_edge_count
+    }
+
+    #[must_use]
+    pub const fn resource_edge_count(&self) -> usize {
+        self.resource_edge_count
     }
 
     #[must_use]
@@ -120,6 +136,50 @@ impl DependencyGraph {
     pub fn contains_cycle(&self) -> bool {
         self.topological_order().is_none()
     }
+
+    #[must_use]
+    pub fn reachability(&self) -> Vec<BTreeSet<usize>> {
+        let mut result = Vec::with_capacity(self.node_count);
+
+        for source in 0..self.node_count {
+            let mut seen = self.adjacency[source].clone();
+            let mut stack = seen.iter().copied().collect::<Vec<_>>();
+
+            while let Some(node) = stack.pop() {
+                for target in &self.adjacency[node] {
+                    if seen.insert(*target) {
+                        stack.push(*target);
+                    }
+                }
+            }
+
+            result.push(seen);
+        }
+
+        result
+    }
+
+    #[must_use]
+    pub fn pair_counts(&self) -> PairCounts {
+        let reachable = self.reachability();
+        let mut independent = 0;
+        let mut comparable = 0;
+
+        for first in 0..self.node_count {
+            for second in (first + 1)..self.node_count {
+                if reachable[first].contains(&second) || reachable[second].contains(&first) {
+                    comparable += 1;
+                } else {
+                    independent += 1;
+                }
+            }
+        }
+
+        PairCounts {
+            independent,
+            comparable,
+        }
+    }
 }
 
 #[must_use]
@@ -148,6 +208,26 @@ pub fn build_dependency_graph(
     header: &[String],
     mode: IndependenceMode,
 ) -> Result<DependencyGraph, TraceParseError> {
+    build_dependency_graph_with_resources(trace, header, mode, &[])
+}
+
+pub fn build_dependency_graph_with_resources(
+    trace: &Trace,
+    header: &[String],
+    mode: IndependenceMode,
+    resource_columns: &[usize],
+) -> Result<DependencyGraph, TraceParseError> {
+    if let Some(index) = resource_columns
+        .iter()
+        .copied()
+        .find(|index| *index >= header.len())
+    {
+        return Err(TraceParseError::InvalidColumnIndex {
+            index,
+            column_count: header.len(),
+        });
+    }
+
     let span_column = find_column(header, &["span_id", "spanid"], true)?
         .expect("required span column lookup must return an index");
     let parent_column = find_column(header, &["parent_span_id", "parentspanid"], false)?;
@@ -180,7 +260,7 @@ pub fn build_dependency_graph(
         }
     }
 
-    if mode == IndependenceMode::Temporal {
+    if matches!(mode, IndependenceMode::Temporal | IndependenceMode::Strict) {
         if let (Some(start_column), Some(end_column)) = (start_column, end_column) {
             let starts = trace
                 .nodes
@@ -206,6 +286,31 @@ pub fn build_dependency_graph(
                     } else if second_end <= first_start {
                         graph.add_edge(second, first, EdgeKind::Time);
                     }
+                }
+            }
+        }
+    }
+
+    if mode == IndependenceMode::Strict && !resource_columns.is_empty() {
+        let signatures = trace
+            .nodes
+            .iter()
+            .map(|node| {
+                resource_columns
+                    .iter()
+                    .map(|column| node.fields[*column].as_str())
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>();
+
+        for first in 0..trace.nodes.len() {
+            if signatures[first].iter().all(|value| value.is_empty()) {
+                continue;
+            }
+
+            for second in (first + 1)..trace.nodes.len() {
+                if signatures[first] == signatures[second] {
+                    graph.add_edge(first, second, EdgeKind::Resource);
                 }
             }
         }

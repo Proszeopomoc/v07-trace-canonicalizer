@@ -19,6 +19,10 @@ pub enum TraceParseError {
     EmptyTraceId {
         source_index: usize,
     },
+    InvalidColumnIndex {
+        index: usize,
+        column_count: usize,
+    },
 }
 
 impl fmt::Display for TraceParseError {
@@ -52,6 +56,13 @@ impl fmt::Display for TraceParseError {
                     "empty trace_id at source row index {source_index}"
                 )
             }
+            Self::InvalidColumnIndex {
+                index,
+                column_count,
+            } => write!(
+                formatter,
+                "column index {index} is outside header width {column_count}"
+            ),
         }
     }
 }
