@@ -1,0 +1,124 @@
+{
+  "schema": "PRODUCTION_PERFORMANCE_ROADMAP_V1",
+  "engine": "V07",
+  "status": "ACTIVE",
+  "source_of_truth": true,
+  "python_reference_baseline": {
+    "encode_mib_per_s": 2.7,
+    "decode_mib_per_s": 23.0,
+    "classification": "compatibility_oracle_not_production_target"
+  },
+  "principles": [
+    "Python remains the independent compatibility oracle.",
+    "Rust is the production engine.",
+    "Performance work must preserve semantics and deterministic compatibility.",
+    "No production performance claim without a reproducible receipt."
+  ],
+  "phases": [
+    {
+      "phase": 8,
+      "name": "rust_native_throughput_baseline",
+      "purpose": "Measure current Rust paths and freeze benchmark corpus and receipts.",
+      "required_corpora": [
+        "approximately_100_mib",
+        "approximately_1_gib",
+        "many_small_files",
+        "one_large_file",
+        "realistic_structured_data"
+      ],
+      "required_metrics": [
+        "mib_per_s_single_thread",
+        "mib_per_s_all_core_when_valid",
+        "wall_seconds",
+        "peak_resident_memory",
+        "allocation_profile",
+        "input_bytes",
+        "output_bytes",
+        "input_sha256",
+        "output_sha256",
+        "hardware_and_software_manifest"
+      ]
+    },
+    {
+      "phase": 9,
+      "name": "exact_rust_encoders",
+      "purpose": "Implement deterministic Rust encoders and cross-language compatibility.",
+      "compatibility_matrix": [
+        "python_encode_to_rust_decode",
+        "rust_encode_to_python_decode",
+        "rust_encode_to_rust_decode"
+      ]
+    },
+    {
+      "phase": 10,
+      "name": "hot_path_optimization",
+      "purpose": "Optimize measured bottlenecks without changing output semantics."
+    },
+    {
+      "phase": 11,
+      "name": "codecs_and_production_cli",
+      "purpose": "Add native codecs, bounded large-input behavior, receipts, and stable CLI."
+    },
+    {
+      "phase": 12,
+      "name": "large_scale_benchmark_and_release",
+      "purpose": "Run controlled cross-platform benchmarks and produce hashed release evidence."
+    }
+  ],
+  "mandatory_gate": {
+    "byte_exact_roundtrip": "PASS",
+    "python_to_rust_compatibility": "PASS",
+    "rust_to_python_compatibility": "PASS_OR_NOT_YET_APPLICABLE",
+    "deterministic_output": "PASS",
+    "canonical_fingerprint_unchanged": "PASS_OR_NOT_APPLICABLE",
+    "malformed_input_tests": "PASS",
+    "windows": "PASS",
+    "linux": "PASS",
+    "macos": "PASS",
+    "memory_limit": "PASS",
+    "performance_regression": false
+  },
+  "release_threshold_policy": {
+    "status": "TO_BE_LOCKED_AFTER_PHASE_8",
+    "rule": "Commit concrete thresholds before optimization results are used for release claims.",
+    "objective": "Material multi-fold improvement over Python on identical hardware, with tens to hundreds of MiB/s depending on semantic complexity."
+  },
+  "current_rust_paths_after_phase_7": [
+    "csv_parser",
+    "dependency_graph",
+    "canonical_order",
+    "canonical_fingerprint",
+    "identity_sidecar_decode",
+    "normal_sidecar_decode",
+    "v07t_archive_decode",
+    "exact_csv_restore"
+  ],
+  "engine_specific_plan": {
+    "phase_8_metrics": [
+      "traces_per_second",
+      "spans_per_second",
+      "edges_per_second",
+      "canonicalization_time",
+      "sidecar_decode_time",
+      "permutation_unranking_time",
+      "csv_reconstruction_time"
+    ],
+    "phase_9_encoder_order": [
+      "source_to_canonical_arrangement",
+      "identity_sidecar_encoder",
+      "normal_sidecar_encoder",
+      "compatible_permutation_ranking",
+      "v07i1_writer",
+      "v07t_outer_writer"
+    ],
+    "planned_cli": [
+      "analyze",
+      "canonicalize",
+      "pack",
+      "unpack",
+      "verify",
+      "cluster",
+      "benchmark"
+    ]
+  }
+}
