@@ -1,0 +1,48 @@
+{
+  "schema": "V07_PHASE5_GRAPH_METRICS_ORACLE_V1",
+  "fixture_sha256": "9f62b63b1d1fcf9d9876e0d0611d27a522c9fe5271355850b6bed8b952616626",
+  "cases": [
+    {
+      "trace_id": "T1",
+      "mode": "parent",
+      "resource_columns": [
+        "resource"
+      ],
+      "parent_edge_count": 3,
+      "time_edge_count": 0,
+      "resource_edge_count": 0,
+      "independent_pair_count": 2,
+      "comparable_pair_count": 4,
+      "source_order_topological": true,
+      "accepted": true
+    },
+    {
+      "trace_id": "T1",
+      "mode": "temporal",
+      "resource_columns": [
+        "resource"
+      ],
+      "parent_edge_count": 3,
+      "time_edge_count": 2,
+      "resource_edge_count": 0,
+      "independent_pair_count": 1,
+      "comparable_pair_count": 5,
+      "source_order_topological": true,
+      "accepted": true
+    },
+    {
+      "trace_id": "T1",
+      "mode": "strict",
+      "resource_columns": [
+        "resource"
+      ],
+      "parent_edge_count": 3,
+      "time_edge_count": 2,
+      "resource_edge_count": 1,
+      "independent_pair_count": 0,
+      "comparable_pair_count": 6,
+      "source_order_topological": true,
+      "accepted": true
+    }
+  ]
+}

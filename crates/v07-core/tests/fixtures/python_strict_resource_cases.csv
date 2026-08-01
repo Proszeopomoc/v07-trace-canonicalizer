@@ -1,0 +1,5 @@
+trace_id,span_id,parent_span_id,name,start_time_unix_nano,end_time_unix_nano,resource
+T1,R,,root,0,10,svc0
+T1,A,R,fetch,10,20,db
+T1,B,R,parse,10,20,db
+T1,C,A,emit,20,30,out
