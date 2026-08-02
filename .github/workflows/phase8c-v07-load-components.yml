@@ -6,30 +6,34 @@ on:
     branches:
       - main
     paths:
-      - "crates/v07-core/examples/phase8c_load_components.rs"
-      - "tools/phase8c_validate_load_components.py"
-      - "docs/roadmaps/phase8c-v07-load-component-benchmark-v01.json"
+      - "crates/v07-core/src/parse.rs"
+      - "crates/v07-core/tests/phase8c2_load_csv_equivalence.rs"
+      - "crates/v07-core/examples/phase8c2_load_csv_production.rs"
+      - "tools/phase8c2_validate_load_csv_production.py"
+      - "docs/roadmaps/phase8c2-v07-load-csv-production-patch-v02.json"
       - ".github/workflows/phase8c-v07-load-components.yml"
   push:
     branches:
       - main
     paths:
-      - "crates/v07-core/examples/phase8c_load_components.rs"
-      - "tools/phase8c_validate_load_components.py"
-      - "docs/roadmaps/phase8c-v07-load-component-benchmark-v01.json"
+      - "crates/v07-core/src/parse.rs"
+      - "crates/v07-core/tests/phase8c2_load_csv_equivalence.rs"
+      - "crates/v07-core/examples/phase8c2_load_csv_production.rs"
+      - "tools/phase8c2_validate_load_csv_production.py"
+      - "docs/roadmaps/phase8c2-v07-load-csv-production-patch-v02.json"
       - ".github/workflows/phase8c-v07-load-components.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: phase8c-v07-load-components-${{ github.workflow }}-${{ github.ref }}
+  group: phase8c2-v07-load-csv-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  component-diagnostic:
-    name: phase8c-load-components-${{ matrix.label }}
-    timeout-minutes: 45
+  production-patch-gate:
+    name: phase8c2-load-csv-${{ matrix.label }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -67,53 +71,58 @@ jobs:
         shell: bash
         run: cargo fmt --all -- --check
 
-      - name: Run workspace tests
+      - name: Run workspace tests and expanded equivalence corpus
         shell: bash
         run: cargo test --workspace --locked
 
-      - name: Run component diagnostic twice
+      - name: Run production patch benchmark twice
         shell: bash
         run: |
-          mkdir -p "phase8c-load-components/${{ matrix.label }}"
+          mkdir -p "phase8c2-load-csv/${{ matrix.label }}"
           for run_label in run-1 run-2; do
             cargo run \
               --release \
               --locked \
               -p v07-core \
-              --example phase8c_load_components \
+              --example phase8c2_load_csv_production \
               -- \
-              --profile github-hosted-phase8c1-component-diagnostic \
+              --profile github-hosted-phase8c2-production-patch \
               --target-mib 4 \
               --samples 7 \
               --git-sha "${{ github.sha }}" \
               --run-label "${run_label}" \
-              --output "phase8c-load-components/${{ matrix.label }}/${run_label}.json"
+              --output "phase8c2-load-csv/${{ matrix.label }}/${run_label}.json"
 
-            python tools/phase8c_validate_load_components.py \
-              --result "phase8c-load-components/${{ matrix.label }}/${run_label}.json" \
-              --receipt "phase8c-load-components/${{ matrix.label }}/${run_label}-validation.json" \
+            python tools/phase8c2_validate_load_csv_production.py \
+              --result "phase8c2-load-csv/${{ matrix.label }}/${run_label}.json" \
+              --receipt "phase8c2-load-csv/${{ matrix.label }}/${run_label}-validation.json" \
               --expected-sha "${{ github.sha }}" \
-              --expected-class GITHUB_HOSTED_COMPONENT_DIAGNOSTIC_ONLY \
+              --expected-class GITHUB_HOSTED_PRODUCTION_PATCH_CANDIDATE \
               --expected-samples 7 \
-              --expected-target-mib 4
+              --expected-target-mib 4 \
+              --minimum-load-speedup 1.20 \
+              --minimum-full-speedup 1.10
           done
 
-      - name: Capture toolchain
+      - name: Capture toolchain and claim boundary
         shell: bash
         run: |
           {
             echo "git_sha=${{ github.sha }}"
             echo "runner_label=${{ matrix.label }}"
+            echo "claim_class=small-fixture-production-patch-gate"
+            echo "large_single_file=false"
+            echo "filesystem_io_measured=false"
             rustc -Vv
             cargo --version
             python --version
-          } > "phase8c-load-components/${{ matrix.label }}/toolchain.txt"
+          } > "phase8c2-load-csv/${{ matrix.label }}/toolchain.txt"
 
-      - name: Upload component evidence
+      - name: Upload production patch evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: phase8c-load-components-${{ matrix.label }}
-          path: phase8c-load-components/${{ matrix.label }}
+          name: phase8c2-load-csv-${{ matrix.label }}
+          path: phase8c2-load-csv/${{ matrix.label }}
           if-no-files-found: error
           retention-days: 30

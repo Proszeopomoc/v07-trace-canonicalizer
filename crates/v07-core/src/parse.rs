@@ -43,13 +43,72 @@ pub fn find_column(
     Ok(None)
 }
 
-pub fn load_csv(raw: &[u8]) -> Result<LoadedCsv, TraceParseError> {
-    let records = split_csv_records(raw)?;
-
-    if records.len() < 2 {
-        return Err(TraceParseError::NeedsHeaderAndData);
+fn is_fast_path_compatible_record_body(body: &[u8]) -> bool {
+    if body.is_empty() {
+        return false;
     }
 
+    let mut index = 0_usize;
+    let mut at_field_start = true;
+    let mut in_quoted_field = false;
+    let mut after_quoted_field = false;
+
+    while index < body.len() {
+        let byte = body[index];
+
+        if in_quoted_field {
+            if byte == b'"' {
+                if index + 1 < body.len() && body[index + 1] == b'"' {
+                    index += 2;
+                    continue;
+                }
+
+                in_quoted_field = false;
+                after_quoted_field = true;
+            }
+
+            index += 1;
+            continue;
+        }
+
+        if after_quoted_field {
+            if byte != b',' {
+                return false;
+            }
+
+            after_quoted_field = false;
+            at_field_start = true;
+            index += 1;
+            continue;
+        }
+
+        if at_field_start {
+            match byte {
+                b'"' => {
+                    in_quoted_field = true;
+                    at_field_start = false;
+                }
+                b',' => {}
+                b'\r' | b'\n' => return false,
+                _ => at_field_start = false,
+            }
+        } else {
+            match byte {
+                b',' => at_field_start = true,
+                b'"' | b'\r' | b'\n' => return false,
+                _ => {}
+            }
+        }
+
+        index += 1;
+    }
+
+    !in_quoted_field
+}
+
+fn load_csv_per_record(
+    records: Vec<crate::csvlex::RawRecord>,
+) -> Result<LoadedCsv, TraceParseError> {
     let header_record = &records[0];
     let header_raw = header_record.raw();
     let header = parse_record(header_record)?;
@@ -57,6 +116,73 @@ pub fn load_csv(raw: &[u8]) -> Result<LoadedCsv, TraceParseError> {
 
     for (index, record) in records.into_iter().skip(1).enumerate() {
         let fields = parse_record(&record)?;
+
+        if fields.len() != header.len() {
+            return Err(TraceParseError::FieldCount {
+                row: index + 2,
+                actual: fields.len(),
+                expected: header.len(),
+            });
+        }
+
+        nodes.push(Node {
+            source_index: index,
+            fields,
+            raw_record: record,
+        });
+    }
+
+    Ok(LoadedCsv {
+        header_raw,
+        header,
+        nodes,
+    })
+}
+
+pub fn load_csv(raw: &[u8]) -> Result<LoadedCsv, TraceParseError> {
+    let records = split_csv_records(raw)?;
+
+    if records.len() < 2 {
+        return Err(TraceParseError::NeedsHeaderAndData);
+    }
+
+    // The whole-file parser is only equivalent to the historical per-record
+    // parser for canonical standalone record bodies. Empty logical records and
+    // non-canonical quote placement can be skipped or reinterpreted by a
+    // whole-file csv::Reader even when the logical row count happens to match.
+    //
+    // Keep those inputs on the locked per-record implementation so the exact
+    // Result, including LogicalRowCount, Csv, InvalidUtf8, and FieldCount
+    // variants and messages, remains unchanged.
+    if records
+        .iter()
+        .any(|record| !is_fast_path_compatible_record_body(&record.body))
+    {
+        return load_csv_per_record(records);
+    }
+
+    let mut reader = csv::ReaderBuilder::new()
+        .has_headers(false)
+        .flexible(true)
+        .from_reader(raw);
+
+    let parsed_rows = match reader.records().collect::<Result<Vec<_>, _>>() {
+        Ok(rows) if rows.len() == records.len() => rows,
+        Ok(_) | Err(_) => return load_csv_per_record(records),
+    };
+
+    let header_raw = records[0].raw();
+    let mut parsed_iter = parsed_rows.into_iter();
+    let header = parsed_iter
+        .next()
+        .expect("record count was checked before parsing")
+        .iter()
+        .map(ToOwned::to_owned)
+        .collect::<Vec<_>>();
+    let mut nodes = Vec::with_capacity(records.len() - 1);
+
+    for (index, (record, parsed)) in records.into_iter().skip(1).zip(parsed_iter).enumerate() {
+        let fields = parsed.iter().map(ToOwned::to_owned).collect::<Vec<_>>();
 
         if fields.len() != header.len() {
             return Err(TraceParseError::FieldCount {
