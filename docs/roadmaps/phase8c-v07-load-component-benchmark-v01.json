@@ -1,0 +1,54 @@
+{
+  "schema": "phase8c-v07-load-component-benchmark-v01",
+  "date": "2026-08-02",
+  "repository": "Proszeopomoc/v07-trace-canonicalizer",
+  "production_code_change": false,
+  "source_audit_evidence_sha256": "D59A70CECE4627B74DEF07F622019D00C73B014D93CD7B429A13FD7EE83C5362",
+  "phase8b_evidence_sha256": "B5DC4D2B6A8B217D8A9529975623B586EE7E8A0A04CCCBE2533EC4869B032ACA",
+  "primary_target": "v07_core::load_csv",
+  "hypothesis": "Repeated construction of csv::Reader inside parse_record is a major post-split cost.",
+  "hypothesis_status_before_run": "UNVERIFIED",
+  "bufreader_hypothesis": "NOT_APPLICABLE_TO_CURRENT_IN_MEMORY_FIXTURE",
+  "cases": [
+    "csv_record_split",
+    "csv_parse_per_record",
+    "csv_parse_single_reader",
+    "csv_shape_validation_only",
+    "csv_load_current",
+    "csv_load_single_reader_candidate"
+  ],
+  "candidate_scope": "BENCHMARK_EXAMPLE_ONLY",
+  "accepted_equivalence_fixtures": 5,
+  "malformed_equivalence_fixtures": 4,
+  "target_mib_per_case": 4,
+  "samples": 7,
+  "independent_runs_per_runner": 2,
+  "hosted_runners": [
+    "ubuntu-24.04",
+    "windows-2022",
+    "macos-15"
+  ],
+  "performance_threshold_for_benchmark_merge": null,
+  "next_gate": {
+    "phase": "8C2",
+    "requirement": "Use component results to select a production patch. Do not copy the candidate into production unless correctness and minimum 1.20x speedup gates pass."
+  },
+  "claim_boundaries": {
+    "official_production_throughput": false,
+    "large_single_file": false,
+    "production_optimization": false,
+    "component_diagnostic_only": true
+  },
+  "candidate_revision": "V02_FIELD_COUNT_SEMANTICS_FIX",
+  "candidate_parser_flexible": true,
+  "candidate_field_count_validation": "MANUAL_MATCHING_PRODUCTION_LOAD_CSV",
+  "equivalence_scope": "LOCKED_5_ACCEPTED_PLUS_4_MALFORMED_FIXTURES",
+  "production_semantic_equivalence_claim": false,
+  "failed_predecessor_observation": {
+    "installer": "V02",
+    "status": "FAIL_BEFORE_BENCHMARK",
+    "reason": "single whole-file reader with flexible(false) changed field_count from TraceParseError::FieldCount to TraceParseError::Csv",
+    "repository_mutation_performed": false,
+    "github_mutation_performed": false
+  }
+}
