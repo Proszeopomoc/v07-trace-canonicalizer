@@ -1,0 +1,119 @@
+name: phase8c-v07-load-components
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "crates/v07-core/examples/phase8c_load_components.rs"
+      - "tools/phase8c_validate_load_components.py"
+      - "docs/roadmaps/phase8c-v07-load-component-benchmark-v01.json"
+      - ".github/workflows/phase8c-v07-load-components.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "crates/v07-core/examples/phase8c_load_components.rs"
+      - "tools/phase8c_validate_load_components.py"
+      - "docs/roadmaps/phase8c-v07-load-component-benchmark-v01.json"
+      - ".github/workflows/phase8c-v07-load-components.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase8c-v07-load-components-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  component-diagnostic:
+    name: phase8c-load-components-${{ matrix.label }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            label: ubuntu-hosted
+          - os: windows-2022
+            label: windows-hosted
+          - os: macos-15
+            label: macos-hosted
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout exact workflow SHA
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          rustup default 1.85.0
+          rustc -Vv
+          cargo --version
+
+      - name: Check formatting
+        shell: bash
+        run: cargo fmt --all -- --check
+
+      - name: Run workspace tests
+        shell: bash
+        run: cargo test --workspace --locked
+
+      - name: Run component diagnostic twice
+        shell: bash
+        run: |
+          mkdir -p "phase8c-load-components/${{ matrix.label }}"
+          for run_label in run-1 run-2; do
+            cargo run \
+              --release \
+              --locked \
+              -p v07-core \
+              --example phase8c_load_components \
+              -- \
+              --profile github-hosted-phase8c1-component-diagnostic \
+              --target-mib 4 \
+              --samples 7 \
+              --git-sha "${{ github.sha }}" \
+              --run-label "${run_label}" \
+              --output "phase8c-load-components/${{ matrix.label }}/${run_label}.json"
+
+            python tools/phase8c_validate_load_components.py \
+              --result "phase8c-load-components/${{ matrix.label }}/${run_label}.json" \
+              --receipt "phase8c-load-components/${{ matrix.label }}/${run_label}-validation.json" \
+              --expected-sha "${{ github.sha }}" \
+              --expected-class GITHUB_HOSTED_COMPONENT_DIAGNOSTIC_ONLY \
+              --expected-samples 7 \
+              --expected-target-mib 4
+          done
+
+      - name: Capture toolchain
+        shell: bash
+        run: |
+          {
+            echo "git_sha=${{ github.sha }}"
+            echo "runner_label=${{ matrix.label }}"
+            rustc -Vv
+            cargo --version
+            python --version
+          } > "phase8c-load-components/${{ matrix.label }}/toolchain.txt"
+
+      - name: Upload component evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase8c-load-components-${{ matrix.label }}
+          path: phase8c-load-components/${{ matrix.label }}
+          if-no-files-found: error
+          retention-days: 30
