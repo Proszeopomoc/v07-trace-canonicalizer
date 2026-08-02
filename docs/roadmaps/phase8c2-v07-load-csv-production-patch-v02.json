@@ -1,0 +1,113 @@
+{
+  "schema": "PHASE8C2_V07_LOAD_CSV_PRODUCTION_PATCH_PLAN_V2",
+  "date": "2026-08-02",
+  "repository": "Proszeopomoc/v07-trace-canonicalizer",
+  "base_sha": "bd83b7c6bbd339355d7da12600cd1f39dd4f02ec",
+  "phase8c1_evidence_sha256": "D8270B7C039CD8465DD872AFAE57521333024E47E8A4617AA47CC1249310CB17",
+  "phase8c1_summary_sha256": "6AA77B78723879D49B84994BB3710A72DC1B29E186AA9C1230B26B5F69BC80F7",
+  "phase8c1_observation": {
+    "hosted_candidate_over_current_min": 7.2958441273469825,
+    "hosted_candidate_over_current_median": 9.352224747225012,
+    "hosted_candidate_over_current_max": 10.130419507066982,
+    "primary_bottleneck": "REPEATED_CSV_READER_CONSTRUCTION_PER_RECORD",
+    "claim_class": "COMPONENT_DIAGNOSTIC_ONLY"
+  },
+  "production_change": {
+    "function": "v07_core::load_csv",
+    "source_file": "crates/v07-core/src/parse.rs",
+    "optimization": "single_csv_reader_with_canonical_record_guard_and_exact_per_record_fallback",
+    "public_api_changed": false,
+    "archive_format_changed": false,
+    "model_changed": false,
+    "error_type_changed": false,
+    "unsafe_code_added": false
+  },
+  "semantic_preservation": {
+    "normal_path": "one flexible csv::Reader only when every split record body passes the canonical standalone-record lexical guard",
+    "fallback": "locked pre-Phase8C2 per-record parser for empty, noncanonical, parser-error, or row-count-divergent inputs",
+    "fallback_triggers": [
+      "any split record body is empty",
+      "quote appears inside an unquoted field",
+      "non-comma byte follows a closing quoted field",
+      "raw CR or LF appears outside a canonical quoted field",
+      "whole-file csv parser returns an error",
+      "whole-file logical row count differs from split_csv_records count"
+    ],
+    "field_count_validation": "manual, preserving row/actual/expected",
+    "raw_record_preservation": true,
+    "header_raw_preservation": true,
+    "regression_case_locked": {
+      "raw_bytes": [
+        13,
+        97,
+        34,
+        13,
+        34
+      ],
+      "expected_result": "Err(LogicalRowCount(0))"
+    }
+  },
+  "equivalence_gates": {
+    "repository_fixture_count": 5,
+    "directed_case_count": 33,
+    "generated_valid_count": 512,
+    "benchmark_exhaustive_small_ascii_count": 3906,
+    "benchmark_invalid_utf8_position_count": 50,
+    "benchmark_total_case_count": 4506,
+    "integration_test_exhaustive_small_ascii_count": 19531,
+    "comparison": "exact Result equality including error variants, fields, strings, and the V01 quote-state divergence regression"
+  },
+  "performance_gates": {
+    "samples": 7,
+    "target_mib_per_case": 4,
+    "local_independent_runs": 2,
+    "github_os": [
+      "ubuntu-24.04",
+      "windows-2022",
+      "macos-15"
+    ],
+    "github_runs_per_os_before_merge": 2,
+    "minimum_load_csv_speedup": 1.2,
+    "minimum_load_and_group_speedup": 1.1,
+    "merge_on_any_equivalence_failure": false,
+    "merge_on_any_performance_failure": false
+  },
+  "claim_boundaries": {
+    "large_single_file_measured": false,
+    "filesystem_io_measured": false,
+    "official_production_throughput_claim_allowed": false,
+    "phase8e_still_required": true
+  },
+  "changed_files": [
+    ".github/workflows/phase8c-v07-load-components.yml",
+    "crates/v07-core/src/parse.rs",
+    "crates/v07-core/tests/phase8c2_load_csv_equivalence.rs",
+    "crates/v07-core/examples/phase8c2_load_csv_production.rs",
+    "docs/roadmaps/phase8c2-v07-load-csv-production-patch-v02.json",
+    "tools/phase8c2_validate_load_csv_production.py"
+  ],
+  "rollback": {
+    "pre_merge": "do not merge the PR when any local or hosted gate fails",
+    "post_merge": "single squash commit can be reverted",
+    "automatic_main_mutation_on_failure": false
+  },
+  "candidate_revision": "V02_CANONICAL_RECORD_GUARD",
+  "failed_predecessor": {
+    "package": "PHASE8C2_V07_LOAD_CSV_PRODUCTION_PATCH_V01",
+    "status": "FAIL_BEFORE_GIT_ADD",
+    "failing_case": {
+      "label": "exhaustive_len_5_case_1678",
+      "raw_bytes": [
+        13,
+        97,
+        34,
+        13,
+        34
+      ],
+      "baseline": "Err(LogicalRowCount(0))",
+      "candidate_v01": "Ok(LoadedCsv)"
+    },
+    "repository_mutation_performed": false,
+    "github_mutation_performed": false
+  }
+}
