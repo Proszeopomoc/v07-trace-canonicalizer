@@ -1,0 +1,150 @@
+{
+  "schema": "phase8c-read-path-optimization-plan-v01",
+  "date": "2026-08-02",
+  "production_change_authorized_by_plan_commit": false,
+  "repositories": {
+    "g123": {
+      "repository": "Proszeopomoc/g123-structured-packer",
+      "locked_base_sha": "afb3a259755c5ff98460cdf5e28b8f4bea437db6",
+      "secondary_target": "g123_core::restore_supported_archive"
+    },
+    "v07": {
+      "repository": "Proszeopomoc/v07-trace-canonicalizer",
+      "locked_base_sha": "78933b521a5d77d5effd10dd0e1775338de9b318",
+      "primary_target": "v07_core::load_csv"
+    }
+  },
+  "evidence": {
+    "phase8b_sha256": "B5DC4D2B6A8B217D8A9529975623B586EE7E8A0A04CCCBE2533EC4869B032ACA",
+    "phase8c_source_audit_sha256": "D59A70CECE4627B74DEF07F622019D00C73B014D93CD7B429A13FD7EE83C5362"
+  },
+  "baseline": {
+    "target_mib_per_case": 4,
+    "samples": 7,
+    "case_count": 16,
+    "large_single_archive": false,
+    "official_production_throughput_claim_allowed": false,
+    "selected_cases": [
+      {
+        "engine": "v07",
+        "case": "csv_record_split",
+        "python_mib_s": 7.552,
+        "rust_mib_s": 205.611,
+        "rust_over_python": 27.23
+      },
+      {
+        "engine": "v07",
+        "case": "csv_load",
+        "python_mib_s": 4.514,
+        "rust_mib_s": 1.458,
+        "rust_over_python": 0.323
+      },
+      {
+        "engine": "v07",
+        "case": "archive_restore",
+        "python_mib_s": 9.59,
+        "rust_mib_s": 38.736,
+        "rust_over_python": 4.04
+      },
+      {
+        "engine": "g123",
+        "case": "raw_archive_restore",
+        "python_mib_s": 1.458,
+        "rust_mib_s": 2.507,
+        "rust_over_python": 1.72
+      },
+      {
+        "engine": "g123",
+        "case": "lines_archive_restore",
+        "python_mib_s": 1.545,
+        "rust_mib_s": 4.963,
+        "rust_over_python": 3.21
+      },
+      {
+        "engine": "g123",
+        "case": "csv_archive_restore",
+        "python_mib_s": 2.396,
+        "rust_mib_s": 9.162,
+        "rust_over_python": 3.82
+      },
+      {
+        "engine": "g123",
+        "case": "jsonl_archive_restore",
+        "python_mib_s": 2.414,
+        "rust_mib_s": 11.278,
+        "rust_over_python": 4.67
+      }
+    ]
+  },
+  "phases": [
+    {
+      "id": "8C0",
+      "purpose": "publish_plan_only",
+      "production_code_change": false
+    },
+    {
+      "id": "8C1",
+      "purpose": "v07_component_benchmark",
+      "production_code_change": false
+    },
+    {
+      "id": "8C2",
+      "purpose": "v07_optimization_candidates",
+      "production_code_change": true
+    },
+    {
+      "id": "8C3",
+      "purpose": "v07_acceptance_and_publication",
+      "production_code_change": true
+    },
+    {
+      "id": "8D1",
+      "purpose": "g123_restore_component_benchmark",
+      "production_code_change": false
+    },
+    {
+      "id": "8D2",
+      "purpose": "g123_restore_optimization_candidates",
+      "production_code_change": true
+    },
+    {
+      "id": "8E",
+      "purpose": "large_input_codec_filesystem_validation",
+      "production_code_change": false
+    }
+  ],
+  "correctness_gates": [
+    "existing_tests_pass",
+    "python_compatibility_fixtures_pass",
+    "byte_exact_restoration",
+    "identical_record_field_order",
+    "identical_line_endings_and_separators",
+    "identical_malformed_input_behavior",
+    "public_api_unchanged",
+    "archive_format_unchanged",
+    "exact_changed_file_allowlist"
+  ],
+  "performance_gates": {
+    "samples": 7,
+    "independent_runs": 2,
+    "maximum_neighbor_regression_percent": 3.0,
+    "minimum_candidate_speedup": 1.2,
+    "v07_python_baseline_mib_s": 4.514,
+    "v07_stretch_target_mib_s": 10.0
+  },
+  "claim_boundaries": {
+    "allowed": [
+      "diagnostic fixture replay",
+      "local reference candidate",
+      "GitHub-hosted regression result",
+      "measured speedup for named benchmark case"
+    ],
+    "forbidden_without_direct_evidence": [
+      "SOTA",
+      "production throughput",
+      "enterprise-ready from fixture throughput",
+      "100-200 MiB/s full restoration",
+      "workflow duration equals decoder duration"
+    ]
+  }
+}
