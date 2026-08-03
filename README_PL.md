@@ -86,3 +86,17 @@ Szczegóły: [`docs/RUST_PORT_PLAN.md`](docs/RUST_PORT_PLAN.md),
 Obecnie obowiązuje licencja ewaluacyjna. Prywatne testowanie i badania są
 możliwe zgodnie z jej warunkami. Użycie komercyjne i redystrybucja wymagają
 osobnej zgody do czasu wyboru finalnej licencji przez właściciela projektu.
+
+<!-- G123-V07-LICENSE-V01:START -->
+## Licencja, cytowanie i współpraca
+
+V07 Trace Canonicalizer jest udostępniany na licencji **MIT**. Kod można
+używać, modyfikować, rozpowszechniać i integrować komercyjnie zgodnie z
+warunkami pliku [`LICENSE`](LICENSE).
+
+Nazwa i identyfikacja projektu nie są objęte zgodą na użycie sugerujące
+oficjalne poparcie lub powiązanie. Szczegóły: [`TRADEMARKS.md`](TRADEMARKS.md).
+
+Sposób cytowania opisuje [`CITATION.cff`](CITATION.cff), a zasady współpracy,
+niezależnych benchmarków i integracji: [`COLLABORATION.md`](COLLABORATION.md).
+<!-- G123-V07-LICENSE-V01:END -->
