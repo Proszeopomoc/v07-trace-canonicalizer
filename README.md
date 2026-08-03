@@ -111,3 +111,18 @@ See [`docs/RUST_PORT_PLAN.md`](docs/RUST_PORT_PLAN.md),
 This repository currently uses an evaluation license. Private testing and
 research are allowed under its terms. Commercial use and redistribution require
 separate permission until the project owner selects a final public license.
+
+<!-- G123-V07-LICENSE-V01:START -->
+## License, citation, and collaboration
+
+V07 Trace Canonicalizer is released under the **MIT License**. You may use,
+modify, redistribute, and commercially integrate the code under the terms in
+[`LICENSE`](LICENSE).
+
+The project name and branding are not licensed for uses that imply endorsement.
+See [`TRADEMARKS.md`](TRADEMARKS.md).
+
+For research citation, see [`CITATION.cff`](CITATION.cff). For independent
+benchmarks, integrations, research, or commercial engineering collaboration,
+see [`COLLABORATION.md`](COLLABORATION.md).
+<!-- G123-V07-LICENSE-V01:END -->
