@@ -33,4 +33,3 @@
 - [ ] large-corpus streaming/partitioning
 - [ ] reproducible performance reports
 - [ ] GitHub Releases with checksums
-- [ ] final license decision

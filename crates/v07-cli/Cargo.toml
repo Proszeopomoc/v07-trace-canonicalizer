@@ -2,7 +2,7 @@
 name = "v07-cli"
 version.workspace = true
 edition.workspace = true
-license-file.workspace = true
+license.workspace = true
 rust-version.workspace = true
 
 [[bin]]
