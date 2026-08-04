@@ -106,12 +106,6 @@ in Rust. Migration order:
 See [`docs/RUST_PORT_PLAN.md`](docs/RUST_PORT_PLAN.md),
 [`docs/MODEL.md`](docs/MODEL.md), and [`ROADMAP.md`](ROADMAP.md).
 
-## License
-
-This repository currently uses an evaluation license. Private testing and
-research are allowed under its terms. Commercial use and redistribution require
-separate permission until the project owner selects a final public license.
-
 <!-- G123-V07-LICENSE-V01:START -->
 ## License, citation, and collaboration
 
